@@ -8,9 +8,14 @@ import { getVisitorId, getTimeContext } from '../utils/visitor';
 
 const formatTime = (dt) => {
   if (!dt) return '';
-  const parsed = dt instanceof Date ? dt : new Date(String(dt));
-  if (Number.isNaN(parsed.getTime())) return '';
-  return parsed.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  // Server timestamps arrive as naive ISO strings ("2026-12-02T07:11:00"), which the browser read
+  // as local time while locally created messages were already local — two clocks in one thread,
+  // five and a half hours apart in IST. A missing offset means UTC.
+  const raw = dt instanceof Date ? dt : new Date(
+    /^\d{4}-\d{2}-\d{2}T[\d:.]+$/.test(String(dt)) ? `${dt}Z` : String(dt)
+  );
+  if (Number.isNaN(raw.getTime())) return '';
+  return raw.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 };
 
 /**
@@ -217,7 +222,7 @@ export const PublicChat = () => {
       <div style={{ ...shell, alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
         <div style={{ maxWidth: '420px', textAlign: 'center' }}>
           <div style={{ fontSize: '34px', marginBottom: '10px' }}>💬</div>
-          <h1 style={{ fontSize: '18px', marginBottom: '8px', color: '#17152a' }}>
+          <h1 style={{ fontSize: '18px', marginBottom: '8px', color: '#0f2233' }}>
             This chatbot is not available
           </h1>
           <p style={{ fontSize: '13.5px', color: '#6b7280', lineHeight: 1.6 }}>{errorText}</p>
@@ -226,7 +231,7 @@ export const PublicChat = () => {
             onClick={start}
             style={{
               marginTop: '16px', padding: '9px 16px', borderRadius: '9px', border: 'none',
-              background: '#6d4aff', color: '#fff', fontWeight: 600, cursor: 'pointer',
+              background: '#004274', color: '#fff', fontWeight: 600, cursor: 'pointer',
             }}
           >
             Try again
@@ -249,9 +254,9 @@ export const PublicChat = () => {
         .public-quick { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 16px 0; }
         .public-quick button {
           font-size: 12px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
-          border: 1px solid #c4b5fd; background: #f5f3ff; color: #6d4aff;
+          border: 1px solid #b8cfdd; background: #eef4f8; color: #004274;
         }
-        .public-quick button:hover { background: #6d4aff; color: #fff; }
+        .public-quick button:hover { background: #004274; color: #fff; }
       `}</style>
 
       <header
@@ -261,29 +266,38 @@ export const PublicChat = () => {
           gap: '10px',
           padding: isEmbed ? '12px 14px' : '14px 18px',
           background: '#fff',
-          borderBottom: '1px solid #e7e4f3',
+          borderBottom: '1px solid #e2e8ee',
           flexShrink: 0,
         }}
       >
         <div
           style={{
-            width: '38px', height: '38px', borderRadius: '50%',
-            background: 'linear-gradient(135deg,#eee9ff,#e5fbff)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px',
+            width: '40px', height: '40px', borderRadius: '9px',
+            background: '#eef4f8', border: '1px solid #e2e8ee',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontFamily: "'Roboto Slab', serif", fontSize: '11px', letterSpacing: '0.08em',
+            color: '#004274', fontWeight: 500,
           }}
         >
-          🤖
+          AI
         </div>
         <div style={{ minWidth: 0, flex: 1 }}>
           <div
             style={{
-              fontWeight: 700, fontSize: '15px', color: '#17152a',
-              whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+              fontFamily: "'Roboto Slab', serif", fontWeight: 500, fontSize: '15.5px',
+              color: '#0f2233', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
             }}
           >
             {bot?.name || 'Assistant'}
           </div>
-          <div style={{ fontSize: '11.5px', color: '#6b7280' }}>
+          <div
+            style={{
+              display: 'flex', alignItems: 'center', gap: '6px',
+              fontSize: '10.5px', letterSpacing: '0.12em', textTransform: 'uppercase',
+              color: '#5f7280', marginTop: '2px',
+            }}
+          >
+            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#28a745' }} />
             {bot?.company_name ? `${bot.company_name} · ` : ''}Online
           </div>
         </div>
@@ -331,7 +345,7 @@ export const PublicChat = () => {
         }}
         style={{
           display: 'flex', gap: '8px', alignItems: 'flex-end',
-          padding: '12px 14px', background: '#fff', borderTop: '1px solid #e7e4f3',
+          padding: '12px 14px', background: '#fff', borderTop: '1px solid #e2e8ee',
           flexShrink: 0,
         }}
       >
@@ -344,7 +358,7 @@ export const PublicChat = () => {
           rows={1}
           disabled={status !== 'ready' || isSending}
           style={{
-            flex: 1, resize: 'none', border: '1.5px solid #e7e4f3', borderRadius: '12px',
+            flex: 1, resize: 'none', border: '1.5px solid #e2e8ee', borderRadius: '12px',
             padding: '10px 14px', fontSize: '14px', lineHeight: 1.5, outline: 'none',
             background: '#fafbff', maxHeight: '110px',
           }}
@@ -354,9 +368,11 @@ export const PublicChat = () => {
           disabled={!inputVal.trim() || isSending || status !== 'ready'}
           aria-label="Send message"
           style={{
-            width: '42px', height: '42px', borderRadius: '50%', border: 'none',
-            background: !inputVal.trim() || isSending ? '#e5e7eb' : 'linear-gradient(135deg,#6d4aff,#a54bff)',
-            color: !inputVal.trim() || isSending ? '#9ca3af' : '#fff',
+            width: '42px', height: '42px', borderRadius: '10px', border: 'none',
+            // Disabled was grey-on-grey at 1.9:1 and read as a broken control. It keeps its shape
+            // and gains contrast, so "empty input" reads differently from "broken".
+            background: !inputVal.trim() || isSending ? '#e8eef3' : '#004274',
+            color: !inputVal.trim() || isSending ? '#5f7280' : '#fff',
             cursor: !inputVal.trim() || isSending ? 'not-allowed' : 'pointer',
             fontSize: '17px', flexShrink: 0,
           }}

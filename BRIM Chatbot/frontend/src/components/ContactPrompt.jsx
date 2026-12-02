@@ -14,7 +14,7 @@ export const ContactPrompt = ({
   onSubmit,
   onDismiss,
   busy = false,
-  accent = '#6d4aff',
+  accent = '#004274',
 }) => {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -55,18 +55,16 @@ export const ContactPrompt = ({
     <div
       style={{
         margin: '0 0 16px 42px',
-        maxWidth: '78%',
-        border: '1px solid #e0d9ff',
-        background: '#fbfaff',
+        // A fixed measure instead of 78% of the thread: with the copy moved into the message
+        // bubble above, a full-width card was mostly empty space around two buttons.
+        maxWidth: '380px',
+        border: '1px solid #d7e4ee',
+        background: '#fbfcfd',
         borderRadius: '14px',
         padding: '12px 14px',
-        boxShadow: '0 2px 10px rgba(109,74,255,0.07)',
+        boxShadow: 'none',
       }}
     >
-      <div style={{ fontSize: '13.5px', color: '#17152a', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
-        {text}
-      </div>
-
       {!open ? (
         <div style={{ display: 'flex', gap: '8px', marginTop: '10px', flexWrap: 'wrap' }}>
           <button
@@ -84,7 +82,7 @@ export const ContactPrompt = ({
             onClick={onDismiss}
             style={{
               padding: '8px 14px', borderRadius: '9px', cursor: 'pointer',
-              background: '#fff', border: '1px solid #e0d9ff', color: '#6b7280', fontSize: '13px',
+              background: '#fff', border: '1px solid #d7e4ee', color: '#6b7280', fontSize: '13px',
             }}
           >
             Not now
@@ -121,7 +119,7 @@ export const ContactPrompt = ({
                 onClick={() => setPreferredTime(option)}
                 style={{
                   fontSize: '11.5px', padding: '4px 10px', borderRadius: '999px', cursor: 'pointer',
-                  border: '1px solid #c4b5fd', background: '#f5f3ff', color: '#6d4aff',
+                  border: '1px solid #b8cfdd', background: '#eef4f8', color: '#004274',
                 }}
               >
                 {option}
@@ -157,7 +155,7 @@ export const ContactPrompt = ({
               onClick={onDismiss}
               style={{
                 padding: '8px 14px', borderRadius: '9px', cursor: 'pointer',
-                background: '#fff', border: '1px solid #e0d9ff', color: '#6b7280', fontSize: '13px',
+                background: '#fff', border: '1px solid #d7e4ee', color: '#6b7280', fontSize: '13px',
               }}
             >
               Skip
@@ -176,7 +174,7 @@ const inputStyle = {
   width: '100%',
   padding: '9px 11px',
   borderRadius: '9px',
-  border: '1px solid #e0d9ff',
+  border: '1px solid #d7e4ee',
   fontSize: '13px',
   outline: 'none',
   background: '#fff',

@@ -536,7 +536,7 @@ export const BotOverview = () => {
           <Card>
             <h3 style={{ marginBottom: '4px' }}>Edit Bot Information</h3>
             <p className="muted" style={{ marginBottom: '16px' }}>
-              Update your bot configuration in PostgreSQL database.
+              Update this assistant's name, language and behaviour.
             </p>
 
             {saveError && (

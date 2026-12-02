@@ -1,0 +1,555 @@
+/*
+ * BRIM layout system.
+ *
+ * Loaded after index.css so it can replace the sidebar shell without editing every page. The
+ * reference site is a horizontal, editorial layout: a slim top bar, a centred column with generous
+ * margins, serif headings, hairline dividers instead of boxes, and a single navy accent.
+ */
+
+/* ── Type ─────────────────────────────────────────────────────────────────── */
+body {
+  /* The base sheet painted lavender radial blobs behind everything; they read as unrendered panels. */
+  background-image: none;
+  background: var(--bg);
+  font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4,
+.display {
+  font-family: 'Roboto Slab', Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+h1 { font-size: 34px; line-height: 1.18; }
+h2 { font-size: 24px; line-height: 1.25; }
+h3 { font-size: 18px; line-height: 1.3; }
+
+.eyebrow {
+  font-family: 'Roboto', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.rule {
+  height: 1px;
+  background: var(--line);
+  border: 0;
+  margin: 0;
+}
+
+/* ── Shell: sidebar out, top bar in ───────────────────────────────────────── */
+.layout {
+  display: block;
+  min-height: 0;
+}
+
+.sidebar {
+  display: none !important;
+}
+
+.main {
+  padding: 0;
+  max-width: none;
+}
+
+.shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 44px 32px 88px;
+}
+
+/* ── Top navigation ───────────────────────────────────────────────────────── */
+.topnav {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: #ffffff;
+  border-bottom: 1px solid var(--line);
+}
+
+.topnav-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px;
+  height: 74px;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: 'Roboto Slab', serif;
+  font-size: 19px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brand);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand em {
+  font-style: normal;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--pink);
+}
+
+.topnav-links {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.topnav-links a {
+  position: relative;
+  padding: 26px 0;
+  font-size: 13.5px;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+.topnav-links a:hover { color: var(--brand); }
+
+.topnav-links a.active {
+  color: var(--brand);
+  border-bottom-color: var(--brand);
+}
+
+.topnav-user {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.topnav-user .who { color: var(--text); font-weight: 500; }
+
+.topnav-user button {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  color: var(--brand);
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+.topnav-user button:hover { border-color: var(--brand); }
+
+.nav-toggle {
+  display: none;
+  margin-left: auto;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--brand);
+  cursor: pointer;
+}
+
+/* ── Page header ──────────────────────────────────────────────────────────── */
+.page-head {
+  /* Grid, not flex-wrap: with a long title the action button wrapped onto its own line and sat
+    61px below the title's centre. Two columns keep it level at every width. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 28px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.page-head h1 { font-size: 32px; }
+
+.page-head .sub {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 62ch;
+}
+
+/* ── Editorial hero (dashboard) ───────────────────────────────────────────── */
+.hero-band {
+  background: linear-gradient(155deg, #004274 0%, #00335a 100%);
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 46px 44px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.hero-band .eyebrow { color: #8fd6ff; }
+
+.hero-band h1 {
+  color: #ffffff;
+  font-size: 36px;
+  margin-top: 12px;
+  max-width: 20ch;
+}
+
+.hero-band p {
+  margin-top: 12px;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 14.5px;
+  max-width: 52ch;
+}
+
+.hero-band .hero-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hero-band .primary {
+  background: #ffffff;
+  color: var(--brand);
+}
+
+.hero-band .primary:hover:not(:disabled) {
+  background: #eef4f8;
+}
+
+.hero-band .ghost {
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+}
+
+.hero-band .ghost:hover:not(:disabled) {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ── Stat strip: hairlines, not cards ─────────────────────────────────────── */
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+  margin: 0 0 44px;
+}
+
+.stat-strip > div {
+  padding: 26px 26px 24px 0;
+  border-right: 1px solid var(--line);
+}
+
+.stat-strip > div:last-child { border-right: 0; }
+
+.stat-strip .k {
+  font-size: 10.5px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stat-strip .v {
+  font-family: 'Roboto Slab', serif;
+  font-size: 32px;
+  line-height: 1.1;
+  color: var(--brand);
+  margin-top: 8px;
+}
+
+.stat-strip .n {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+/* ── Section header ───────────────────────────────────────────────────────── */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.section-head h2 { font-size: 22px; }
+
+.section-head .link {
+  font-size: 13px;
+  color: var(--brand);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.section-head .link:hover { border-bottom-color: var(--brand); }
+
+/* ── Cards: borders over shadows ──────────────────────────────────────────── */
+.card,
+.bot-card,
+.stat {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: none;
+  background: #ffffff;
+}
+
+.bot-card {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  cursor: pointer;
+  transition: border-color 0.18s ease;
+}
+
+.bot-card:hover {
+  border-color: var(--brand);
+  transform: none;
+  box-shadow: none;
+}
+
+.bot-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--brand);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  display: grid;
+  place-items: center;
+  font-weight: 500;
+}
+
+.bot-card h3 { font-size: 17px; }
+
+.bot-card p {
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.bot-meta {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  font-size: 12px;
+  color: var(--muted);
+  gap: 18px;
+}
+
+/* ── Tabs: underline, no pills ────────────────────────────────────────────── */
+.tabs {
+  margin-top: 32px;
+  gap: 26px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 28px;
+  padding-bottom: 0;
+}
+
+/* The bot page renders bare <button> children, so target the container rather than a class. */
+.tabs button,
+.tab {
+  padding: 10px 0 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  font-size: 13.5px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.tabs button:hover,
+.tab:hover { color: var(--brand); background: none; }
+
+.tabs button.active,
+.tab.active {
+  color: var(--brand);
+  border-bottom-color: var(--brand);
+  background: none;
+  font-weight: 500;
+}
+
+/* ── Status pills ─────────────────────────────────────────────────────────── */
+.status {
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+  background: rgba(40, 167, 69, 0.1);
+  color: #1d7a35;
+}
+
+.status.draft {
+  background: rgba(0, 66, 116, 0.08);
+  color: var(--brand);
+}
+
+/* ── Tables ───────────────────────────────────────────────────────────────── */
+.table th {
+  font-size: 10.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+  background: #fbfcfd;
+}
+
+.table td { font-size: 13.5px; }
+
+.table tbody tr:hover { background: #fbfcfd; }
+
+/* ── Auth ─────────────────────────────────────────────────────────────────── */
+.auth-card {
+  border: 1px solid #d7e0e8;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(15, 34, 51, 0.05), 0 14px 36px rgba(0, 50, 85, 0.07);
+  padding: 40px 36px;
+}
+
+.auth-card h2 {
+  font-size: 26px;
+  margin-bottom: 6px;
+}
+
+.login-left h1 {
+  font-family: 'Roboto Slab', serif;
+  font-weight: 300;
+  font-size: 44px;
+  line-height: 1.15;
+}
+
+/* ── Chat surfaces ────────────────────────────────────────────────────────── */
+.chat-topbar {
+  border-bottom: 1px solid var(--line);
+  background: #ffffff;
+}
+
+.chat-transcript {
+  background: #fbfcfd;
+}
+
+.chat-composer {
+  border-top: 1px solid var(--line);
+  background: #ffffff;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .shell { padding: 28px 18px 64px; }
+
+  .topnav-inner { padding: 0 18px; height: 64px; gap: 0; }
+
+  .nav-toggle { display: inline-flex; }
+
+  .topnav-links {
+    display: none;
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    background: #ffffff;
+    border-bottom: 1px solid var(--line);
+    padding: 8px 18px 16px;
+  }
+
+  .topnav-links.open { display: flex; }
+
+  .topnav-links a {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .topnav-links a.active {
+    border-bottom-color: var(--line);
+    font-weight: 500;
+  }
+
+  .topnav-user { display: none; }
+
+  .hero-band { padding: 32px 24px; }
+  .hero-band h1 { font-size: 28px; }
+
+  .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-strip > div { padding: 20px 16px 18px 0; }
+  .stat-strip > div:nth-child(2) { border-right: 0; }
+
+  .page-head h1 { font-size: 26px; }
+}
+
+@media (max-width: 560px) {
+  .stat-strip { grid-template-columns: 1fr; }
+  .stat-strip > div { border-right: 0; border-bottom: 1px solid var(--line); }
+  .stat-strip > div:last-child { border-bottom: 0; }
+}
+
+/* Destructive action: outlined, not a pale pink wash. */
+.danger {
+  background: #ffffff;
+  border: 1px solid #c0392b;
+  color: #a5281c;
+  box-shadow: none;
+}
+
+.danger:hover:not(:disabled) {
+  background: #fdf3f2;
+  border-color: #a5281c;
+}
+
+/* Tighten the nav before it has to collapse. */
+@media (max-width: 1040px) {
+  .topnav-inner { gap: 24px; padding: 0 22px; }
+  .topnav-links { gap: 20px; }
+  .topnav-links a { font-size: 13px; }
+  .topnav-user .who { display: none; }
+}
+/* The Button component emits danger-btn, not danger. */
+.danger-btn {
+  background: #ffffff;
+  border: 1px solid #c0392b;
+  color: #a5281c;
+  box-shadow: none;
+}
+
+.danger-btn:hover:not(:disabled) {
+  background: #fdf3f2;
+  border-color: #a5281c;
+  color: #8f2117;
+}
+@media (max-width: 700px) {
+  .page-head { grid-template-columns: 1fr; }
+}
+/* The bot page header has its own class; without this the action button wrapped to a second
+   row and sat 61px below the title's centre. */
+.detail-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.detail-head h1 { font-size: 30px; }
+
+.detail-head > div > p { margin-top: 6px; }
+
+@media (max-width: 700px) {
+  .detail-head { grid-template-columns: 1fr; }
+}

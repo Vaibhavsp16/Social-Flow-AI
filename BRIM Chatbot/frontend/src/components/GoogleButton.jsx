@@ -98,11 +98,11 @@ export const GoogleButton = ({
     return (
       <div
         style={{
-          border: '1px dashed var(--line, #e7e4f3)',
+          border: '1px dashed var(--line, #e2e8ee)',
           borderRadius: '10px',
           padding: '10px 14px',
           fontSize: '12.5px',
-          color: '#6f7184',
+          color: '#5f7280',
           textAlign: 'center',
         }}
       >

@@ -12,17 +12,19 @@ export function TypingIndicator() {
     <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '16px' }}>
       <div
         style={{
-          width: '32px', height: '32px', borderRadius: '50%',
-          background: 'linear-gradient(135deg,#eee9ff,#e5fbff)',
+          // A monogram instead of a robot emoji: at 30px the emoji rasterised to a dark smear.
+          width: '30px', height: '30px', borderRadius: '8px',
+          background: '#eef4f8', border: '1px solid #e2e8ee',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: '16px', flexShrink: 0,
+          fontFamily: "'Roboto Slab', serif", fontSize: '9px', letterSpacing: '0.06em',
+          color: '#004274', fontWeight: 500, flexShrink: 0,
         }}
       >
-        🤖
+        AI
       </div>
       <div
         style={{
-          background: '#fff', border: '1px solid #e7e4f3', borderRadius: '0 14px 14px 14px',
+          background: '#fff', border: '1px solid #e2e8ee', borderRadius: '0 14px 14px 14px',
           padding: '12px 16px', display: 'flex', gap: '5px', alignItems: 'center',
           boxShadow: '0 2px 8px rgba(109,74,255,0.06)',
         }}
@@ -90,7 +92,7 @@ export function MessageBubble({ msg }) {
   return (
     <div
       style={{
-        display: 'flex', alignItems: 'flex-end',
+        display: 'flex', alignItems: 'flex-start',
         gap: '10px', marginBottom: '16px',
         flexDirection: isUser ? 'row-reverse' : 'row',
       }}
@@ -98,12 +100,14 @@ export function MessageBubble({ msg }) {
       {!isUser && (
         <div
           style={{
-            width: '32px', height: '32px', borderRadius: '50%', flexShrink: 0,
-            background: 'linear-gradient(135deg,#eee9ff,#e5fbff)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px',
+            width: '30px', height: '30px', borderRadius: '8px', flexShrink: 0,
+            background: '#eef4f8', border: '1px solid #e2e8ee',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontFamily: "'Roboto Slab', serif", fontSize: '9px', letterSpacing: '0.06em',
+            color: '#004274', fontWeight: 500,
           }}
         >
-          🤖
+          AI
         </div>
       )}
 
@@ -118,10 +122,10 @@ export function MessageBubble({ msg }) {
             padding: '11px 15px',
             borderRadius: isUser ? '14px 14px 0 14px' : '0 14px 14px 14px',
             background: isUser
-              ? 'linear-gradient(135deg,#6d4aff,#a54bff)'
+              ? 'linear-gradient(135deg,#004274,#00aeff)'
               : msg.isHandoff ? '#fef2f2' : '#fff',
-            color: isUser ? '#fff' : msg.isHandoff ? '#dc2626' : '#17152a',
-            border: isUser ? 'none' : `1px solid ${msg.isHandoff ? '#fecaca' : '#e7e4f3'}`,
+            color: isUser ? '#fff' : msg.isHandoff ? '#dc2626' : '#0f2233',
+            border: isUser ? 'none' : `1px solid ${msg.isHandoff ? '#fecaca' : '#e2e8ee'}`,
             boxShadow: isUser
               ? '0 4px 14px rgba(109,74,255,0.25)'
               : '0 2px 8px rgba(109,74,255,0.06)',
@@ -138,17 +142,17 @@ export function MessageBubble({ msg }) {
               <div
                 key={property.property_id}
                 style={{
-                  background: '#fff', border: '1px solid #e7e4f3',
-                  borderLeft: '3px solid #6d4aff', borderRadius: '10px',
+                  background: '#fff', border: '1px solid #e2e8ee',
+                  borderLeft: '3px solid #004274', borderRadius: '10px',
                   padding: '10px 12px', minWidth: '260px',
                   boxShadow: '0 2px 8px rgba(109,74,255,0.06)',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
-                  <div style={{ fontWeight: 700, fontSize: '13px', color: '#17152a' }}>
+                  <div style={{ fontWeight: 700, fontSize: '13px', color: '#0f2233' }}>
                     {property.title}
                   </div>
-                  <div style={{ fontWeight: 700, fontSize: '13px', color: '#6d4aff', whiteSpace: 'nowrap' }}>
+                  <div style={{ fontWeight: 700, fontSize: '13px', color: '#004274', whiteSpace: 'nowrap' }}>
                     {property.price_display}
                   </div>
                 </div>
@@ -166,7 +170,7 @@ export function MessageBubble({ msg }) {
                         key={amenity}
                         style={{
                           fontSize: '10px', padding: '1px 7px', borderRadius: '999px',
-                          background: '#f5f3ff', color: '#6d4aff', border: '1px solid #e0d9ff',
+                          background: '#eef4f8', color: '#004274', border: '1px solid #d7e4ee',
                         }}
                       >
                         {amenity}

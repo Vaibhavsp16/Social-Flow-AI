@@ -7,7 +7,7 @@ import { useToast } from '../context/ToastContext';
 import { analyticsService, rangeParams } from '../services/analyticsService';
 
 const INTENT_COLORS = {
-  buying: '#6d4aff',
+  buying: '#004274',
   renting: '#1f9d8b',
   browsing: '#f0a132',
   other: '#9aa0b4',
@@ -51,7 +51,7 @@ function VolumeChart({ volume }) {
           <div
             style={{
               height: `${Math.max(4, (day.conversations / max) * 100)}%`,
-              background: '#6d4aff',
+              background: '#004274',
               borderRadius: '3px 3px 0 0',
               minWidth: '4px',
             }}
@@ -191,7 +191,7 @@ export const Analytics = () => {
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                 <thead>
-                  <tr style={{ textAlign: 'left', color: '#6f7184' }}>
+                  <tr style={{ textAlign: 'left', color: '#5f7280' }}>
                     <th style={{ padding: '8px 10px' }}>Bot</th>
                     <th style={{ padding: '8px 10px' }}>Conversations</th>
                     <th style={{ padding: '8px 10px' }}>Messages</th>
@@ -203,7 +203,7 @@ export const Analytics = () => {
                   {(data.per_bot || []).map((bot) => (
                     <tr key={bot.bot_id} style={{ borderTop: '1px solid #f0eef7' }}>
                       <td style={{ padding: '8px 10px' }}>
-                        <Link to={`/bots/${bot.bot_id}`} style={{ color: '#6d4aff', fontWeight: 600 }}>
+                        <Link to={`/bots/${bot.bot_id}`} style={{ color: '#004274', fontWeight: 600 }}>
                           {bot.bot_name}
                         </Link>
                       </td>

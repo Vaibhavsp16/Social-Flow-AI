@@ -44,48 +44,62 @@ export const Dashboard = () => {
 
   return (
     <div>
-      <div className="page-head">
+      <section className="hero-band">
         <div>
-          <h1>Good morning, {user?.name || 'User'}</h1>
-          <p className="muted">Manage your AI assistants and projects from one place.</p>
+          <p className="eyebrow">Workspace</p>
+          <h1>Assistants that answer like your business.</h1>
+          <p>
+            Build a chatbot from your website and documents, then share it as a link, an embed or a
+            page on your own domain.
+          </p>
         </div>
-        <Button variant="primary" onClick={() => navigate('/bots/create')}>
-          + Create New Bot
-        </Button>
-      </div>
-
-      <div className="grid stats">
-        <StatCard
-          label="Total bots"
-          value={bots.length}
-          delta={liveBotsCount > 0 ? `${liveBotsCount} live` : '0 active'}
-        />
-        <StatCard
-          label="Active projects"
-          value={projects.length}
-          delta={projects.length > 0 ? `${projects.length} configured` : 'None yet'}
-        />
-        <StatCard
-          label="Conversations"
-          value="0"
-          delta="Real-time ready"
-        />
-        <StatCard
-          label="Plan"
-          value="Starter"
-          delta="Free tier"
-        />
-      </div>
-
-      <div className="page-head" style={{ marginTop: '36px' }}>
-        <div>
-          <h2 style={{ fontSize: '20px', fontWeight: '700' }}>Your bots</h2>
-          <p className="muted">Open a bot to manage its settings and view details.</p>
-        </div>
-        {bots.length > 0 && (
-          <Button variant="secondary" onClick={() => navigate('/bots')}>
-            View all
+        <div className="hero-actions">
+          <Button variant="primary" onClick={() => navigate('/bots/create')}>
+            Create a bot
           </Button>
+          <Button variant="ghost" onClick={() => navigate('/bots')}>
+            View assistants
+          </Button>
+        </div>
+      </section>
+
+      {/* Hairline strip rather than four boxes: quieter, and the numbers read as one set. */}
+      <section className="stat-strip">
+        <div>
+          <p className="k">Total bots</p>
+          <p className="v">{bots.length}</p>
+          <p className="n">{liveBotsCount > 0 ? `${liveBotsCount} live` : 'None live yet'}</p>
+        </div>
+        <div>
+          <p className="k">Projects</p>
+          <p className="v">{projects.length}</p>
+          <p className="n">{projects.length > 0 ? 'Configured' : 'None yet'}</p>
+        </div>
+        <div>
+          <p className="k">Live bots</p>
+          <p className="v">{liveBotsCount}</p>
+          <p className="n">Answering customers now</p>
+        </div>
+        <div>
+          <p className="k">Plan</p>
+          <p className="v">Starter</p>
+          <p className="n">Free tier</p>
+        </div>
+      </section>
+
+      <div className="section-head">
+        <h2>Your assistants</h2>
+        {bots.length > 0 && (
+          <a
+            className="link"
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              navigate('/bots');
+            }}
+          >
+            View all
+          </a>
         )}
       </div>
 

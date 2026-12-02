@@ -181,7 +181,7 @@ export const BotMetrics = ({ botId, compact = false }) => {
                     <span className="muted">{value} · {pct}%</span>
                   </div>
                   <div style={{ height: '6px', background: '#f1eff8', borderRadius: '999px' }}>
-                    <div style={{ width: `${pct}%`, height: '100%', background: '#6d4aff', borderRadius: '999px' }} />
+                    <div style={{ width: `${pct}%`, height: '100%', background: '#004274', borderRadius: '999px' }} />
                   </div>
                 </div>
               );

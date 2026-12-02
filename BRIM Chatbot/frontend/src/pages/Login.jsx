@@ -103,7 +103,7 @@ export const Login = () => {
         </Button>
       </form>
 
-      <div style={{ textAlign: 'center', margin: '18px 0', color: '#a0a3ae', fontSize: '12px' }}>
+      <div style={{ textAlign: 'center', margin: '18px 0', color: '#7c8a96', fontSize: '11px', letterSpacing: '0.12em' }}>
         OR
       </div>
 
@@ -120,10 +120,13 @@ export const Login = () => {
           style={{
             background: 'none',
             border: 'none',
-            color: 'var(--muted)',
-            fontSize: '12px',
+            // Literal hex rather than the token: this string kept reading as disabled at 12px.
+            color: '#004274',
+            fontWeight: 600,
+            fontSize: '12.5px',
             cursor: 'pointer',
-            textDecoration: 'underline'
+            textDecoration: 'underline',
+            textUnderlineOffset: '3px'
           }}
         >
           Fill demo credentials

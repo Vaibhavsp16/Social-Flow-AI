@@ -1,21 +1,21 @@
 :root {
-  --bg: #f7f8fc;
+  --bg: #f6f8fa;
   --panel: #ffffff;
-  --text: #17152a;
-  --muted: #6f7184;
-  --line: #e7e4f3;
-  --brand: #6d4aff;
-  --brand2: #4f32d8;
-  --cyan: #19c8d8;
-  --pink: #ff4fa3;
-  --soft: #f0edff;
-  --success: #0f9d6a;
-  --warning: #f59e0b;
-  --danger: #e53e3e;
-  --gradient: linear-gradient(135deg, #6d4aff 0%, #a54bff 48%, #19c8d8 100%);
-  --shadow: 0 12px 35px rgba(71, 45, 160, 0.10);
-  --shadow-sm: 0 2px 10px rgba(30, 35, 50, 0.04);
-  --radius: 16px;
+  --text: #0f2233;
+  --muted: #5f7280;
+  --line: #e2e8ee;
+  --brand: #004274;
+  --brand2: #00335a;
+  --cyan: #00aeff;
+  --pink: #b5965e;
+  --soft: #eef4f8;
+  --success: #28a745;
+  --warning: #c98a12;
+  --danger: #c0392b;
+  --gradient: linear-gradient(135deg, #004274 0%, #00335a 100%);
+  --shadow: 0 8px 24px rgba(0, 50, 85, 0.08);
+  --shadow-sm: 0 1px 3px rgba(15, 34, 51, 0.06);
+  --radius: 10px;
 }
 
 * {
@@ -26,7 +26,7 @@ body {
   margin: 0;
   font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: var(--text);
-  background: radial-gradient(circle at 85% 0%, rgba(109, 74, 255, 0.09), transparent 28%), var(--bg);
+  background: radial-gradient(circle at 85% 0%, rgba(0, 66, 116, 0.09), transparent 28%), var(--bg);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
@@ -76,7 +76,7 @@ a:hover {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  background: linear-gradient(135deg, #f0edff 0%, #ffffff 55%, #e9fcff 100%);
+  background: linear-gradient(135deg, #eef4f8 0%, #ffffff 55%, #f7fafc 100%);
 }
 
 .logo {
@@ -127,7 +127,7 @@ a:hover {
   border-radius: 999px;
   font-size: 13px;
   font-weight: 500;
-  box-shadow: 0 4px 14px rgba(109, 74, 255, 0.06);
+  box-shadow: 0 4px 14px rgba(0, 66, 116, 0.06);
 }
 
 .login-right {
@@ -187,7 +187,7 @@ a:hover {
 .field textarea:focus,
 .field select:focus {
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(109, 74, 255, 0.12);
+  box-shadow: 0 0 0 3px rgba(0, 66, 116, 0.12);
 }
 
 .field-error {
@@ -217,14 +217,13 @@ a:hover {
 }
 
 .primary {
-  background: var(--gradient);
+  background: var(--brand);
   color: #ffffff;
-  box-shadow: 0 7px 18px rgba(109, 74, 255, 0.22);
+  box-shadow: none;
 }
 
 .primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #5b3be8, #8f3eea, #0db4c3);
-  transform: translateY(-1px);
+  background: var(--brand2);
 }
 
 .secondary {
@@ -285,7 +284,7 @@ a:hover {
   place-items: center;
   font-weight: 700;
   font-size: 14px;
-  border: 1px solid rgba(109, 74, 255, 0.2);
+  border: 1px solid rgba(0, 66, 116, 0.2);
 }
 
 .layout {
@@ -402,7 +401,7 @@ a:hover {
   width: 90px;
   height: 90px;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(109, 74, 255, 0.12), rgba(25, 200, 216, 0.10));
+  background: linear-gradient(135deg, rgba(0, 66, 116, 0.12), rgba(0, 174, 255, 0.10));
 }
 
 .stat .label {
@@ -457,7 +456,7 @@ a:hover {
 
 .bot-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 16px 40px rgba(71, 45, 160, 0.15);
+  box-shadow: 0 16px 40px rgba(0, 50, 85, 0.15);
 }
 
 .bot-head {
@@ -470,7 +469,7 @@ a:hover {
   width: 42px;
   height: 42px;
   border-radius: 11px;
-  background: linear-gradient(135deg, #eee9ff, #e5fbff);
+  background: linear-gradient(135deg, #f4f7f9, #f4f7f9);
   display: grid;
   place-items: center;
   color: var(--brand);
@@ -588,10 +587,10 @@ a:hover {
 }
 
 .step.active {
-  background: linear-gradient(135deg, #eee9ff, #e6fbff);
+  background: linear-gradient(135deg, #f4f7f9, #f4f7f9);
   color: var(--brand);
   font-weight: 700;
-  box-shadow: 0 4px 12px rgba(109, 74, 255, 0.08);
+  box-shadow: 0 4px 12px rgba(0, 66, 116, 0.08);
 }
 
 .form-grid {
@@ -708,7 +707,7 @@ a:hover {
 
 .bar {
   flex: 1;
-  background: linear-gradient(180deg, #8c6dff, #19c8d8);
+  background: linear-gradient(180deg, #00aeff, #00aeff);
   border-radius: 6px 6px 0 0;
   min-width: 22px;
   transition: height 0.4s ease;
@@ -736,7 +735,7 @@ a:hover {
 .price-card.featured {
   border: 2px solid var(--brand);
   position: relative;
-  background: linear-gradient(180deg, #fff, #faf8ff);
+  background: linear-gradient(180deg, #fff, #f9fbfc);
 }
 
 .price-card.featured:after {
@@ -837,7 +836,7 @@ a:hover {
   background: var(--gradient);
   color: #fff;
   align-self: flex-end;
-  box-shadow: 0 4px 14px rgba(109, 74, 255, 0.2);
+  box-shadow: 0 4px 14px rgba(0, 66, 116, 0.2);
 }
 
 .chat-input {
@@ -935,7 +934,7 @@ a:hover {
 }
 
 .spinner-dark {
-  border: 2.5px solid rgba(109, 74, 255, 0.2);
+  border: 2.5px solid rgba(0, 66, 116, 0.2);
   border-top-color: var(--brand);
 }
 
@@ -1136,3 +1135,11 @@ a:hover {
     max-width: 100%;
   }
 }
+
+/* BRIM palette refinements: flat surfaces, tighter type, cyan focus only where it helps */
+h1 { letter-spacing: -0.022em; }
+h2, h3 { letter-spacing: -0.015em; }
+h4 { letter-spacing: -0.01em; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 6px; }
+.muted { color: var(--muted); }
+::selection { background: rgba(0, 174, 255, 0.22); }

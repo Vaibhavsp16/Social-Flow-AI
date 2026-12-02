@@ -43,7 +43,7 @@ function Table({ columns, rows }) {
     <div style={{ overflowX: 'auto' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
         <thead>
-          <tr style={{ textAlign: 'left', color: '#6f7184' }}>
+          <tr style={{ textAlign: 'left', color: '#5f7280' }}>
             {columns.map((column) => (
               <th key={column} style={{ padding: '8px 10px', whiteSpace: 'nowrap' }}>
                 {column.replace(/_/g, ' ')}
@@ -173,8 +173,8 @@ export const Admin = () => {
             onClick={() => setTab(item.key)}
             style={{
               border: '1px solid',
-              borderColor: tab === item.key ? '#6d4aff' : '#e7e4f3',
-              background: tab === item.key ? '#f3f0ff' : '#fff',
+              borderColor: tab === item.key ? '#004274' : '#e2e8ee',
+              background: tab === item.key ? '#eef4f8' : '#fff',
               color: tab === item.key ? '#4b2fd6' : '#4b5563',
               borderRadius: '999px',
               padding: '7px 14px',

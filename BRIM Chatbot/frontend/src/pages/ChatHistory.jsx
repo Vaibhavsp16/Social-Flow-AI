@@ -8,7 +8,7 @@ import { EmptyState } from '../components/EmptyState';
 import { LoadingState } from '../components/LoadingState';
 
 const INTENT_BADGES = {
-  browsing: { label: 'Browsing', color: '#6366f1', bg: '#eef2ff' },
+  browsing: { label: 'Browsing', color: '#004274', bg: '#eaf2f7' },
   buying: { label: 'Buying', color: '#059669', bg: '#ecfdf5' },
   renting: { label: 'Renting', color: '#d97706', bg: '#fffbeb' },
   general_question: { label: 'Question', color: '#0ea5e9', bg: '#f0f9ff' },

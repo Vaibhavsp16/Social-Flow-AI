@@ -1,22 +1,24 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Outlet } from 'react-router-dom';
-import { Navbar } from '../components/Navbar';
-import { Sidebar } from '../components/Sidebar';
+import { TopNav } from '../components/TopNav';
 import { Toast } from '../components/Toast';
 
-export const MainLayout = () => {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  return (
-    <div className="app">
-      <Navbar onToggleSidebar={() => setSidebarOpen((prev) => !prev)} />
-      <div className="layout">
-        <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-        <main className="main">
+/**
+ * Horizontal shell: one persistent top bar, one centred content column.
+ *
+ * Pages keep their own markup and behaviour; `.shell` supplies the margins so every page lines up
+ * on the same measure instead of each one setting its own padding.
+ */
+export const MainLayout = () => (
+  <div className="app">
+    <TopNav />
+    <div className="layout">
+      <main className="main">
+        <div className="shell">
           <Outlet />
-        </main>
-      </div>
-      <Toast />
+        </div>
+      </main>
     </div>
-  );
-};
+    <Toast />
+  </div>
+);

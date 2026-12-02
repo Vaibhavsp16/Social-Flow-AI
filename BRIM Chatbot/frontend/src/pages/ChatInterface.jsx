@@ -12,7 +12,7 @@ import { Button } from '../components/Button';
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 const INTENT_LABELS = {
-  browsing: { label: 'Browsing', color: '#6366f1', bg: '#eef2ff' },
+  browsing: { label: 'Browsing', color: '#004274', bg: '#eaf2f7' },
   buying: { label: 'Buying', color: '#059669', bg: '#ecfdf5' },
   renting: { label: 'Renting', color: '#d97706', bg: '#fffbeb' },
   general_question: { label: 'Question', color: '#0ea5e9', bg: '#f0f9ff' },
@@ -20,7 +20,7 @@ const INTENT_LABELS = {
 };
 
 function IntentBadge({ intent }) {
-  const meta = INTENT_LABELS[intent] || { label: intent, color: '#6f7184', bg: '#f3f4f6' };
+  const meta = INTENT_LABELS[intent] || { label: intent, color: '#5f7280', bg: '#f3f4f6' };
   return (
     <span style={{
       fontSize: '10.5px', fontWeight: 700, padding: '2px 8px',
@@ -49,16 +49,16 @@ function StateSummary({ state }) {
 
   return (
     <div style={{
-      padding: '10px 14px', background: '#f0edff',
-      borderBottom: '1px solid #e0d9ff', fontSize: '12px',
+      padding: '10px 14px', background: '#eef4f8',
+      borderBottom: '1px solid #d7e4ee', fontSize: '12px',
     }}>
-      <div style={{ color: '#6d4aff', fontWeight: 700, marginBottom: '5px', fontSize: '11px' }}>
+      <div style={{ color: '#004274', fontWeight: 700, marginBottom: '5px', fontSize: '11px' }}>
         📋 CHAT CONTEXT
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
         {entries.map((e, i) => (
           <span key={i} style={{
-            background: '#fff', border: '1px solid #c4b5fd',
+            background: '#fff', border: '1px solid #b8cfdd',
             borderRadius: '6px', padding: '2px 8px', color: '#5b21b6',
           }}>
             {e.icon} <b>{e.label}:</b> {e.value}
@@ -388,7 +388,7 @@ export const ChatInterface = () => {
         }
         .chat-interface-wrap { display: flex; height: calc(100vh - 66px); background: #f7f8fc; }
         .chat-history-panel {
-          width: 280px; background: #fff; border-right: 1px solid #e7e4f3;
+          width: 280px; background: #fff; border-right: 1px solid #e2e8ee;
           display: flex; flex-direction: column; overflow: hidden;
         }
         .chat-main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
@@ -397,28 +397,28 @@ export const ChatInterface = () => {
         .chat-messages::-webkit-scrollbar-thumb { background: #ddd; border-radius: 4px; }
         .chat-input-bar {
           padding: 14px 16px; background: #fff;
-          border-top: 1px solid #e7e4f3; display: flex; gap: 10px; align-items: flex-end;
+          border-top: 1px solid #e2e8ee; display: flex; gap: 10px; align-items: flex-end;
         }
         .chat-textarea {
-          flex: 1; border: 1.5px solid #e7e4f3; border-radius: 12px;
+          flex: 1; border: 1.5px solid #e2e8ee; border-radius: 12px;
           padding: 10px 14px; resize: none; outline: none; font-size: 14px;
           line-height: 1.5; max-height: 120px; background: #fafbff;
           transition: border-color 0.2s;
         }
-        .chat-textarea:focus { border-color: #6d4aff; background: #fff; }
+        .chat-textarea:focus { border-color: #004274; background: #fff; }
         .quick-actions { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 16px 0; }
         .quick-pill {
           font-size: 12px; padding: 5px 12px; border-radius: 999px; cursor: pointer;
-          border: 1px solid #c4b5fd; background: #f5f3ff; color: #6d4aff;
+          border: 1px solid #b8cfdd; background: #eef4f8; color: #004274;
           transition: all 0.15s; white-space: nowrap;
         }
-        .quick-pill:hover { background: #6d4aff; color: #fff; border-color: #6d4aff; }
+        .quick-pill:hover { background: #004274; color: #fff; border-color: #004274; }
         .history-item {
           padding: 10px 14px; cursor: pointer; border-bottom: 1px solid #f3f4f6;
           font-size: 13px; transition: background 0.15s;
         }
-        .history-item:hover { background: #f5f3ff; }
-        .history-item.active { background: #ede9fe; }
+        .history-item:hover { background: #eef4f8; }
+        .history-item.active { background: #e4eef4; }
         @media (max-width: 700px) {
           .chat-history-panel { display: none; }
         }
@@ -426,13 +426,13 @@ export const ChatInterface = () => {
 
       <div className="chat-interface-wrap">
         <div className="chat-history-panel">
-          <div style={{ padding: '14px', borderBottom: '1px solid #e7e4f3' }}>
+          <div style={{ padding: '14px', borderBottom: '1px solid #e2e8ee' }}>
             <div style={{ fontWeight: 700, fontSize: '13px', marginBottom: '8px' }}>Conversations</div>
             <button
               onClick={startNewConversation}
               style={{
                 width: '100%', padding: '8px 12px', borderRadius: '8px',
-                background: 'linear-gradient(135deg,#6d4aff,#a54bff)', color: '#fff',
+                background: 'linear-gradient(135deg,#004274,#00aeff)', color: '#fff',
                 border: 'none', fontWeight: 600, fontSize: '13px', cursor: 'pointer',
                 display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center',
               }}
@@ -444,7 +444,7 @@ export const ChatInterface = () => {
           <div style={{ flex: 1, overflowY: 'auto' }}>
             {!showHistory ? (
               <div
-                style={{ padding: '12px 14px', cursor: 'pointer', color: '#6d4aff', fontSize: '13px', fontWeight: 600 }}
+                style={{ padding: '12px 14px', cursor: 'pointer', color: '#004274', fontSize: '13px', fontWeight: 600 }}
                 onClick={loadHistory}
               >
                 📋 View chat history
@@ -482,21 +482,21 @@ export const ChatInterface = () => {
         <div className="chat-main">
           <div style={{
             padding: '12px 14px', background: '#fff',
-            borderBottom: '1px solid #e7e4f3',
+            borderBottom: '1px solid #e2e8ee',
             display: 'flex', alignItems: 'center', gap: '8px',
           }}>
             <button
               onClick={() => navigate(`/bots/${botId}`)}
               style={{
                 border: 'none', background: 'none', cursor: 'pointer',
-                fontSize: '18px', color: '#6f7184', padding: '4px',
+                fontSize: '18px', color: '#5f7280', padding: '4px',
               }}
               title="Back to bot"
             >←</button>
 
             <div style={{
               width: '40px', height: '40px', borderRadius: '50%', flexShrink: 0,
-              background: 'linear-gradient(135deg,#eee9ff,#e5fbff)',
+              background: 'linear-gradient(135deg,#f4f7f9,#f4f7f9)',
               display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px',
             }}>🤖</div>
 
@@ -523,7 +523,7 @@ export const ChatInterface = () => {
               }}
               title="Reply language"
               style={{
-                border: '1px solid #e7e4f3', borderRadius: '8px', background: '#fff',
+                border: '1px solid #e2e8ee', borderRadius: '8px', background: '#fff',
                 color: '#4b5563', fontSize: '12px', padding: '5px 8px', cursor: 'pointer',
               }}
             >
@@ -536,7 +536,7 @@ export const ChatInterface = () => {
 
             <button
               onClick={() => { setShowHistory(true); loadHistory(); }}
-              style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#6d4aff', fontSize: '13px', fontWeight: 600 }}
+              style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#004274', fontSize: '13px', fontWeight: 600 }}
             >
               History
             </button>
@@ -646,7 +646,7 @@ export const ChatInterface = () => {
                   width: '44px', height: '44px', borderRadius: '50%', border: 'none',
                   background: !inputVal.trim() || isSending
                     ? '#e5e7eb'
-                    : 'linear-gradient(135deg,#6d4aff,#a54bff)',
+                    : 'linear-gradient(135deg,#004274,#00aeff)',
                   color: !inputVal.trim() || isSending ? '#9ca3af' : '#fff',
                   cursor: !inputVal.trim() || isSending ? 'not-allowed' : 'pointer',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
