@@ -1,0 +1,23 @@
+# SPA routing for the static build. Deep links such as /p/<slug> and /dashboard must render the
+# React app instead of returning Apache's 404.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Never rewrite real files or directories (assets, widget.js, favicon).
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Do not swallow the API if the backend is proxied under /api on this host.
+    RewriteRule ^api/ - [L]
+
+    RewriteRule . /index.html [L]
+</IfModule>
+
+# The HTML shell must never be cached, or a deploy keeps serving the previous bundle.
+<IfModule mod_headers.c>
+    <FilesMatch "index\.html$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+</IfModule>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { botService } from '../services/botService';
+import { API_BASE_URL, appUrl } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { Button } from '../components/Button';
 import { Input } from '../components/Input';
@@ -141,7 +142,7 @@ export const BotOverview = () => {
   const downloadLeadsCsv = () => {
     if (!bot) return;
     const token = localStorage.getItem('brim_auth_token');
-    const base = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/$/, '');
+    const base = API_BASE_URL.replace(/\/$/, '');
     // Straight to the endpoint so the browser handles the download and the filename.
     fetch(`${base}/bots/${bot.id}/leads.csv`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -270,10 +271,11 @@ export const BotOverview = () => {
   // Built from the deployment origin rather than a hardcoded host: the old `chat.brim.ai` URL did
   // not resolve, so every "public link" was a dead end.
   const publicBase = (import.meta.env.VITE_PUBLIC_APP_URL || window.location.origin).replace(/\/$/, '');
-  const shareUrl = `${publicBase}/p/${bot.shareable_slug}`;
+  // appUrl keeps the subdirectory and hash prefix, so a shared link survives a subdirectory deploy.
+  const shareUrl = `${publicBase}${appUrl(`/p/${bot.shareable_slug}`)}`;
   const embedSnippet =
     embed?.snippet ||
-    `<script src="${(import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/$/, '')}/public/widget.js" data-bot="${bot.shareable_slug}" async></script>`;
+    `<script src="${API_BASE_URL.replace(/\/$/, '')}/public/widget.js" data-bot="${bot.shareable_slug}" async></script>`;
   const formattedCreatedDate = new Date(bot.created_at).toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'short',

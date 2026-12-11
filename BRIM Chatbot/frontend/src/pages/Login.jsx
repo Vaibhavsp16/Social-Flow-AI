@@ -51,9 +51,15 @@ export const Login = () => {
     }
   };
 
+  // Local-only shortcut. Credentials come from env instead of literals, so a production bundle
+  // never contains them, and DEV is false in a build so the button never renders.
+  const demoEmail = import.meta.env.DEV ? import.meta.env.VITE_DEMO_EMAIL || '' : '';
+  const demoPassword = import.meta.env.DEV ? import.meta.env.VITE_DEMO_PASSWORD || '' : '';
+  const showDemoCredentials = Boolean(demoEmail && demoPassword);
+
   const handleDemoLogin = () => {
-    setEmail('vaibhav@example.com');
-    setPassword('password123');
+    setEmail(demoEmail);
+    setPassword(demoPassword);
   };
 
   return (
@@ -113,25 +119,27 @@ export const Login = () => {
         disabled={loading}
       />
 
-      <div style={{ marginTop: '16px', textAlign: 'center' }}>
-        <button
-          type="button"
-          onClick={handleDemoLogin}
-          style={{
-            background: 'none',
-            border: 'none',
-            // Literal hex rather than the token: this string kept reading as disabled at 12px.
-            color: '#004274',
-            fontWeight: 600,
-            fontSize: '12.5px',
-            cursor: 'pointer',
-            textDecoration: 'underline',
-            textUnderlineOffset: '3px'
-          }}
-        >
-          Fill demo credentials
-        </button>
-      </div>
+      {showDemoCredentials && (
+        <div style={{ marginTop: '16px', textAlign: 'center' }}>
+          <button
+            type="button"
+            onClick={handleDemoLogin}
+            style={{
+              background: 'none',
+              border: 'none',
+              // Literal hex rather than the token: this string kept reading as disabled at 12px.
+              color: '#004274',
+              fontWeight: 600,
+              fontSize: '12.5px',
+              cursor: 'pointer',
+              textDecoration: 'underline',
+              textUnderlineOffset: '3px'
+            }}
+          >
+            Fill demo credentials
+          </button>
+        </div>
+      )}
 
       <p style={{ textAlign: 'center', fontSize: '13px', marginTop: '22px' }}>
         Don't have an account?{' '}

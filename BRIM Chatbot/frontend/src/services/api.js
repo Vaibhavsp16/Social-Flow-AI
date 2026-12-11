@@ -1,6 +1,8 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+// Single source of truth for the API origin. Vite inlines this at build time, so a production
+// build must define VITE_API_BASE_URL or every request falls back to localhost.
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api').replace(/\/$/, '');
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -29,8 +31,22 @@ api.interceptors.request.use(
 // shared link appeared to be broken on first visit and worked on reload.
 const PUBLIC_PATHS = ['/p/', '/login', '/signup'];
 
-function isPublicPath(pathname) {
-  return PUBLIC_PATHS.some((prefix) => pathname.startsWith(prefix));
+// Under hash routing the route lives in the fragment, so the pathname is only the base directory.
+function currentRoute() {
+  const { pathname, hash } = window.location;
+  if (import.meta.env.VITE_ROUTER_MODE !== 'hash') return pathname;
+  return hash.replace(/^#/, '') || '/';
+}
+
+function isPublicPath(route) {
+  return PUBLIC_PATHS.some((prefix) => route.startsWith(prefix));
+}
+
+// Deep links must keep the subdirectory the app is served from, e.g. /brim-tech/vaibhav/.
+export function appUrl(path) {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  if (import.meta.env.VITE_ROUTER_MODE === 'hash') return `${base}/#${path}`;
+  return `${base}${path}`;
 }
 
 // Response interceptor to format errors
@@ -41,8 +57,8 @@ api.interceptors.response.use(
       // Clear the dead token everywhere, but only navigate away from pages that require it.
       localStorage.removeItem('brim_auth_token');
       localStorage.removeItem('brim_auth_user');
-      if (!isPublicPath(window.location.pathname)) {
-        window.location.href = '/login';
+      if (!isPublicPath(currentRoute())) {
+        window.location.href = appUrl('/login');
       }
     }
     
