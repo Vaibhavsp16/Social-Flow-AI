@@ -24,6 +24,7 @@ export const KnowledgeManager = ({ botId, onSourcesChange }) => {
   const [uploading, setUploading] = useState(false);
   const [seedingPack, setSeedingPack] = useState(false);
   const [submittingWebsite, setSubmittingWebsite] = useState(false);
+  const [refreshingSourceId, setRefreshingSourceId] = useState(null);
   const [submittingSocial, setSubmittingSocial] = useState(false);
   const [submittingInstruction, setSubmittingInstruction] = useState(false);
 
@@ -168,6 +169,28 @@ export const KnowledgeManager = ({ botId, onSourcesChange }) => {
       showToast(err.userMessage || 'Failed to scrape website.');
     } finally {
       setSubmittingWebsite(false);
+    }
+  };
+
+  // Re-crawl an existing website source. This is the only way an older source picks up pages the
+  // original crawl missed, short of deleting and re-adding the URL.
+  const handleRefreshSource = async (item) => {
+    setRefreshingSourceId(item.id);
+    try {
+      const source = await knowledgeService.refreshWebsiteSource(item.id, { maxPages: websiteForm.maxPages });
+      const pages = source?.pages_crawled;
+      showToast(
+        source?.processing_status === 'FAILED'
+          ? source.error_message || 'Re-crawl failed.'
+          : pages
+            ? `Re-crawled ${pages} page${pages === 1 ? '' : 's'}, indexed ${source.chunks_count} chunks.`
+            : 'Website re-crawled and re-indexed.'
+      );
+      await fetchSources();
+    } catch (err) {
+      showToast(err.userMessage || 'Failed to re-crawl this website.');
+    } finally {
+      setRefreshingSourceId(null);
     }
   };
 
@@ -571,6 +594,16 @@ export const KnowledgeManager = ({ botId, onSourcesChange }) => {
                             <span className="dot"></span>
                             {item.processing_status}
                           </span>
+                          {item.source_type === 'WEBSITE' && (
+                            <button
+                              className="btn secondary"
+                              style={{ padding: '6px 10px', fontSize: '12px' }}
+                              disabled={refreshingSourceId === item.id}
+                              onClick={() => handleRefreshSource(item)}
+                            >
+                              {refreshingSourceId === item.id ? 'Re-crawling…' : 'Re-crawl'}
+                            </button>
+                          )}
                           <button
                             className="btn secondary"
                             style={{ padding: '6px 10px', fontSize: '12px' }}

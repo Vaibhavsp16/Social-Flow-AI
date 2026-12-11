@@ -541,6 +541,71 @@ class KnowledgeService:
         db.commit()
         return {"message": "Knowledge source deleted successfully", "id": source_id}
 
+    @staticmethod
+    def refresh_website_source(
+        db: Session,
+        source_id: int,
+        user_id: int,
+        max_pages: Optional[int] = None,
+        max_depth: Optional[int] = None,
+    ) -> KnowledgeSource:
+        """
+        Re-crawl a website source in place, replacing its text and chunks.
+
+        A source stores whatever the crawler saw the day it was added. Improvements to the
+        crawler never reach an existing bot, so a site ingested while only the homepage was
+        read keeps answering from that single page forever. Refreshing is the only way to fix
+        that without asking the owner to delete and re-add the source, which loses the URL and
+        the display name they chose.
+        """
+        source = KnowledgeService.get_knowledge_source_by_id(db, source_id, user_id)
+
+        if source.source_type != KnowledgeSourceType.WEBSITE.value or not source.source_url:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Only website sources can be re-crawled.",
+            )
+
+        try:
+            assert_safe_url(source.source_url)
+        except UnsafeURLError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+        source.processing_status = ProcessingStatus.PROCESSING.value
+        source.error_message = None
+        db.commit()
+
+        try:
+            extracted_text, metadata = DocumentProcessor.crawl_website(
+                source.source_url,
+                max_pages=max_pages or DocumentProcessor.MAX_CRAWL_PAGES,
+                max_depth=max_depth,
+            )
+
+            pages = metadata.get("pages") or [{"url": source.source_url, "text": extracted_text}]
+            chunks: List[str] = []
+            chunk_pages: List[str] = []
+            for page in pages:
+                for chunk in DocumentProcessor.chunk_text(page.get("text", "")):
+                    chunks.append(chunk)
+                    chunk_pages.append(page.get("url") or source.source_url)
+            metadata["pages"] = [
+                {k: v for k, v in page.items() if k != "text"} for page in pages
+            ]
+
+            KnowledgeService._finalize_source(db, source, extracted_text, chunks, metadata)
+            KnowledgeService._generate_and_save_chunks(
+                db, source.bot_id, source, chunks, metadata, chunk_pages=chunk_pages
+            )
+        except Exception as exc:
+            logger.error("Refresh failed for %s: %s", source.source_url, exc, exc_info=True)
+            source.processing_status = ProcessingStatus.FAILED.value
+            source.error_message = f"Failed to fetch website: {exc}"
+            db.commit()
+
+        db.refresh(source)
+        return source
+
     # ── BRIM industry knowledge packs ─────────────────────────────────────────
 
     @staticmethod

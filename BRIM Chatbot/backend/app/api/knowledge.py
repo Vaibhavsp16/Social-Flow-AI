@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Optional
 from fastapi import APIRouter, Depends, UploadFile, File, Form, status
 from sqlalchemy.orm import Session
 from app.database.session import get_db
@@ -129,6 +129,25 @@ def update_knowledge_source(
     Update a knowledge source.
     """
     return KnowledgeService.update_source(db=db, source_id=source_id, source_in=source_in, user_id=current_user.id)
+
+@router.post("/knowledge/{source_id}/refresh", response_model=KnowledgeSourceResponse)
+def refresh_knowledge_source(
+    source_id: int,
+    payload: Optional[dict] = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Re-crawl an existing website source so it picks up pages the original crawl missed.
+    """
+    payload = payload or {}
+    return KnowledgeService.refresh_website_source(
+        db=db,
+        source_id=source_id,
+        user_id=current_user.id,
+        max_pages=payload.get("max_pages"),
+        max_depth=payload.get("max_depth"),
+    )
 
 @router.delete("/knowledge/{source_id}")
 def delete_knowledge_source(

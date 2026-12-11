@@ -18,7 +18,7 @@ export const knowledgeService = {
     return response.data;
   },
 
-  async addWebsite(botId, { url, name, maxPages = 1 }) {
+  async addWebsite(botId, { url, name, maxPages = 30 }) {
     // A multi-page crawl fetches and embeds several pages, so it needs a longer ceiling.
     const response = await api.post(
       `/bots/${botId}/knowledge/website`,
@@ -40,6 +40,17 @@ export const knowledgeService = {
 
   async addInstruction(botId, data) {
     const response = await api.post(`/bots/${botId}/knowledge/instruction`, data);
+    return response.data;
+  },
+
+  // Re-crawl in place. A source keeps whatever the crawler saw when it was added, so a site
+  // ingested before a crawler fix stays limited to those pages until it is refreshed.
+  async refreshWebsiteSource(sourceId, { maxPages = 30 } = {}) {
+    const response = await api.post(
+      `/knowledge/${sourceId}/refresh`,
+      { max_pages: maxPages },
+      { timeout: 180000 }
+    );
     return response.data;
   },
 
