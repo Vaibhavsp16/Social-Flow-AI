@@ -213,8 +213,10 @@ def test_admin_sees_platform_data(admin_headers, dataset):
 
     leads = client.get("/api/admin/leads", headers=admin_headers).json()
     assert leads["total"] >= 1
-    # End-customer contact details are masked.
-    assert all(item["phone"].startswith("*") for item in leads["items"])
+    # End-customer contact details are masked. A lead that shared only an email has no phone.
+    assert all(
+        item["phone"] == "" or item["phone"].startswith("*") for item in leads["items"]
+    )
 
     bots = client.get("/api/admin/bots", headers=admin_headers).json()
     assert any(item["id"] == dataset["a_bot"]["id"] for item in bots["items"])

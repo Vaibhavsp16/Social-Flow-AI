@@ -23,7 +23,7 @@ from app.services.llm_service import GROUNDED_REFUSAL_MESSAGE, LLMService
 from app.services.real_estate_flow import RealEstateFlow
 from app.services.language_service import LanguageService
 from app.services.greeting_service import GreetingService
-from app.services import contact_service, scheduling_service
+from app.services import contact_service, lead_capture, scheduling_service
 from app.core.use_cases import fallback_offer, get_lead_policy, get_use_case
 from app.core.messages import is_refusal, translate
 from app.schemas.chat import ChatMessage
@@ -466,6 +466,11 @@ class ConversationService:
         existing_lead = contact_service.find_lead_for_conversation(db, convo.id)
         if existing_lead and (existing_lead.phone or existing_lead.email):
             state["contact_captured"] = True
+            # Details are already on file (card form or the real-estate flow): the generic form
+            # has nothing left to ask for. A capture flow that is mid-way keeps going — it saved
+            # the phone and still has to ask for the email and the requirement.
+            if state.get("lead_stage") not in lead_capture.STAGES:
+                state["lead_stage"] = None
 
         # The industry flow gets first refusal: if it is already mid-script with this visitor, its
         # own questions must not be answered by the scheduling machine.
@@ -485,7 +490,36 @@ class ConversationService:
             allow_scheduling=not flow_claims,
         )
 
-        if direct is not None:
+        # The bot asked for a name/phone/email/requirement on the previous turn and this message
+        # is the answer. Scheduling keeps precedence: "Tuesday 6pm" answers the slot question, not
+        # the name question.
+        lead_step = None
+        if (
+            state.get("lead_stage") in lead_capture.STAGES
+            and not (direct is not None and direct.get("stage") == "scheduling")
+        ):
+            lead_step = lead_capture.consume(
+                db=db,
+                bot=bot,
+                convo=convo,
+                state=state,
+                message=user_message,
+                language=state.get("language") or "en",
+                company=company,
+            )
+
+        if lead_step is not None:
+            reply = lead_step["reply"]
+            state = lead_step["state"]
+            citations_dicts = []
+            confidence = 0.0
+            stage = "lead_capture"
+            lead_payload = lead_step.get("lead")
+            meeting_payload = None
+            is_handoff = False
+            new_intent = state.get("intent") or new_intent
+            direct = direct if direct is not None else {"captured": lead_step.get("captured")}
+        elif direct is not None:
             reply = direct["reply"]
             state = direct["state"]
             citations_dicts: List[Dict[str, Any]] = []
@@ -621,6 +655,13 @@ class ConversationService:
                 reply = f"{reply}\n\n{contact_prompt['text']}"
             convo.contact_prompted_at = datetime.now(timezone.utc)
 
+        # The visitor asked a real question while a detail is still pending: answer it, then
+        # repeat the question instead of losing the lead capture thread.
+        if lead_step is None and state.get("lead_stage") in lead_capture.STAGES:
+            pending = lead_capture.pending_text(state, state["language"], company)
+            if pending and pending.lower() not in reply.lower() and not contact_prompt:
+                reply = f"{reply}\n\n{pending}"
+
         # -- Step 9: Save assistant message -----------------------------------
         reply = LLMService.normalise_refusal(LLMService.strip_markdown(reply))
         assistant_msg = Message(
@@ -672,14 +713,12 @@ class ConversationService:
 
     @staticmethod
     def _contact_prompt_allowed(bot: Bot) -> bool:
-        """Whether this bot should ever ask for contact details in the chat."""
-        if get_lead_policy(getattr(bot, "lead_collection", None)) == "never":
-            return False
-        use_case = get_use_case(getattr(bot, "primary_use_case", None))
-        if use_case.contact_prompt_friendly:
-            return True
-        # An internal-knowledge bot only asks if the owner explicitly chose "always".
-        return get_lead_policy(getattr(bot, "lead_collection", None)) == "always"
+        """Whether this bot should ever ask for contact details in the chat.
+
+        Lead capture is a core requirement for every industry, so the use case no longer vetoes
+        it: only an explicit "never" policy on the bot turns it off.
+        """
+        return get_lead_policy(getattr(bot, "lead_collection", None)) != "never"
 
     @staticmethod
     def _handle_direct_actions(
@@ -828,7 +867,10 @@ class ConversationService:
         # 4. Contact details shared without being asked.
         # Gated on the same flag: when the industry flow owns the turn it also owns the lead row and
         # its activity event. Capturing here as well produced a lead the flow never finished.
-        if allow_scheduling and policy != "never":
+        # Skipped while the one-question-at-a-time capture flow is running: it owns the phone,
+        # email and requirement answers and must advance its own step instead of ending with a
+        # thank-you after the phone number.
+        if allow_scheduling and policy != "never" and state.get("lead_stage") not in lead_capture.STAGES:
             phone_number = contact_service.extract_phone(message)
             email = contact_service.extract_email(message)
             if phone_number or email:
@@ -845,6 +887,7 @@ class ConversationService:
                     source="chatbot",
                 )
                 state["contact_captured"] = True
+                state["lead_stage"] = None
                 if phone_number:
                     state["lead_phone"] = phone_number
                 db.commit()
@@ -896,6 +939,17 @@ class ConversationService:
             return None
         if not ConversationService._contact_prompt_allowed(bot):
             return None
+        # The real-estate workflow collects name, phone, email and contact preference itself,
+        # step by step. Starting the generic form in the middle of its questions would hijack
+        # answers like "In Ambli" as if they were a name.
+        if state.get("lead_pending") or state.get("stage") in ("shortlist", "lead", "confirm"):
+            return None
+        if state.get("asked"):
+            return None
+        # Half-way through booking a call or visit: the number is being collected for that, and a
+        # second form on top of it would ask the same thing twice.
+        if state.get("meeting_stage"):
+            return None
 
         current = contact_service.find_lead_for_conversation(db, convo.id)
         if current and (current.phone or current.email):
@@ -924,13 +978,18 @@ class ConversationService:
         if assistant_turns + 1 < max(threshold, 2):
             return None
 
-        text = translate(language, "contact_ask", company=company)
-        return {
-            "kind": "contact",
-            "reason": "mid_conversation",
-            "ask": ["name", "phone", "time"],
-            "text": text,
-        }
+        # Open the one-question-at-a-time capture flow. The card stays available as a shortcut,
+        # and its copy is the same question the chat just asked.
+        if state.get("lead_stage") not in lead_capture.STAGES:
+            state["lead_stage"] = "name"
+            text = lead_capture.start_text(language, company)
+            return {
+                "kind": "contact",
+                "reason": "mid_conversation",
+                "ask": ["name", "phone", "email", "requirement"],
+                "text": text,
+            }
+        return None
 
     # ── Proactive idle nudge ─────────────────────────────────────────────────
 

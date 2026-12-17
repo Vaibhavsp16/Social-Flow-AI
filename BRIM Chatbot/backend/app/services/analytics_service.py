@@ -435,13 +435,22 @@ class AnalyticsService:
         intent_counts = Counter((c.intent or "unknown").lower() for c in convos)
         total = len(convos)
 
+        projects_by_id = {
+            project.id: project
+            for project in db.query(Project).filter(
+                Project.id.in_({b.project_id for b in bots} or {-1})
+            ).all()
+        }
+
         per_bot = []
         for bot in bots:
             bot_convos = [c for c in convos if c.bot_id == bot.id]
+            project = projects_by_id.get(bot.project_id)
             per_bot.append({
                 "bot_id": bot.id,
                 "bot_name": bot.name,
                 "status": bot.status,
+                "industry": project.industry if project else "",
                 "conversations": len(bot_convos),
                 "messages": sum(1 for m in messages if m.conversation_id in {c.id for c in bot_convos}),
                 "leads": sum(1 for lead in leads if lead.bot_id == bot.id),
@@ -454,6 +463,44 @@ class AnalyticsService:
                 ),
             })
 
+        # Roll the same numbers up by industry, so every industry's chats can be compared.
+        industries: Dict[str, Dict[str, Any]] = {}
+        for bot in bots:
+            project = projects_by_id.get(bot.project_id)
+            name = (project.industry if project else "") or "Unspecified"
+            entry = industries.setdefault(
+                name,
+                {"industry": name, "bots": 0, "conversations": 0, "messages": 0, "leads": 0, "handoffs": 0},
+            )
+            entry["bots"] += 1
+            bot_convos = [c for c in convos if c.bot_id == bot.id]
+            entry["conversations"] += len(bot_convos)
+            entry["messages"] += sum(1 for m in messages if m.conversation_id in {c.id for c in bot_convos})
+            entry["leads"] += sum(1 for lead in leads if lead.bot_id == bot.id)
+            entry["handoffs"] += sum(
+                1 for c in bot_convos
+                if c.status in (
+                    ConversationStatus.HANDOFF_REQUESTED.value,
+                    ConversationStatus.HANDED_OFF.value,
+                )
+            )
+        for entry in industries.values():
+            entry["lead_conversion_rate"] = _pct(entry["leads"], entry["conversations"])
+
+        # What visitors actually asked, normalised so near-identical questions group together.
+        question_counter: Counter = Counter()
+        for message in messages:
+            if message.sender != MessageSender.USER.value:
+                continue
+            text = " ".join((message.content or "").split()).strip().lower()
+            if len(text) < 3:
+                continue
+            question_counter[text[:160]] += 1
+        top_questions = [
+            {"question": question, "count": count}
+            for question, count in question_counter.most_common(10)
+        ]
+
         return {
             "range": {"start": window_start.date().isoformat(), "end": window_end.date().isoformat()},
             "has_data": total > 0,
@@ -462,6 +509,9 @@ class AnalyticsService:
                 "conversations": total,
                 "unique_users": unique_visitors(convos),
                 "messages": len(messages),
+                "user_queries": sum(
+                    1 for message in messages if message.sender == MessageSender.USER.value
+                ),
                 "leads": len(leads),
                 "handoffs": len(handoffs),
                 "resolved": len(resolved),
@@ -470,6 +520,10 @@ class AnalyticsService:
                 "avg_messages_per_conversation": round(len(messages) / total, 1) if total else 0.0,
                 "lead_conversion_rate": _pct(len(leads), total),
             },
+            "industries": sorted(
+                industries.values(), key=lambda row: row["conversations"], reverse=True
+            ),
+            "top_questions": top_questions,
             "intents": {
                 "buying": intent_counts.get("buying", 0),
                 "renting": intent_counts.get("renting", 0),

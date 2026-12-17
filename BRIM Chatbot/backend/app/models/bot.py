@@ -53,7 +53,7 @@ class Bot(Base):
         # settings; a module-level import would create a cycle through the model package.
         from app.services.greeting_service import GreetingService
 
-        return GreetingService.preview(self.welcome_message, self.language)
+        return GreetingService.preview(self.welcome_message, self.language, self.name)
 
     project = relationship("Project", back_populates="bots")
     knowledge_sources = relationship("KnowledgeSource", back_populates="bot", cascade="all, delete-orphan")

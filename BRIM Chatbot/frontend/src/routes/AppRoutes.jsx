@@ -13,6 +13,8 @@ import { CreateBot } from '../pages/CreateBot';
 import { BotOverview } from '../pages/BotOverview';
 import { ChatHistory } from '../pages/ChatHistory';
 import { Analytics } from '../pages/Analytics';
+import { Leads } from '../pages/Leads';
+import { ChatReports } from '../pages/ChatReports';
 import { Pricing } from '../pages/Pricing';
 import { ChatPreview } from '../pages/ChatPreview';
 import { ChatInterface } from '../pages/ChatInterface';
@@ -47,6 +49,8 @@ export const AppRoutes = () => {
           <Route path="/bots/create" element={<CreateBot />} />
           <Route path="/bots/:id" element={<BotOverview />} />
           <Route path="/history" element={<ChatHistory />} />
+          <Route path="/leads" element={<Leads />} />
+          <Route path="/reports" element={<ChatReports />} />
           <Route path="/analytics" element={<Analytics />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/pricing" element={<Pricing />} />

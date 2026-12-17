@@ -345,6 +345,69 @@ for _lang, _variants in _GENERIC_GREETINGS.items():
         MESSAGES[_lang][f"greeting_{_part}_general"] = _text
     MESSAGES[_lang]["ask_intent_general"] = _ASK_INTENT_GENERAL[_lang]
 
+# Festival greeting for every industry except Real Estate, which has its own property-flavoured
+# string in the main catalogue.
+_HOLIDAY_GREETINGS_GENERAL = {
+    "en": "Happy {holiday}! I am {bot}.",
+    "hi": "{holiday} की शुभकामनाएँ! मैं {bot} हूँ।",
+    "gu": "{holiday} ની શુભેચ્છા! હું {bot} છું.",
+    "mr": "{holiday} च्या शुभेच्छा! मी {bot} आहे.",
+}
+for _lang, _text in _HOLIDAY_GREETINGS_GENERAL.items():
+    MESSAGES[_lang]["greeting_holiday_general"] = _text
+
+# ── Conversational lead capture ───────────────────────────────────────────────
+# One question per message. Each answer is stored as soon as it is given, so a visitor who stops
+# halfway still leaves a usable lead.
+_LEAD_FLOW = {
+    "en": {
+        "leadflow_intro": "Before we go further, may I take a few details so the team can follow up?",
+        "leadflow_ask_name": "What's your name?",
+        "leadflow_name_retry": "Sorry, I didn't catch your name. Could you type it once more?",
+        "leadflow_ask_phone": "Thanks, {name}. What's the best contact number for you?",
+        "leadflow_phone_retry": "That doesn't look like a complete phone number. Please share a 10-digit number, or say skip.",
+        "leadflow_ask_email": "And your email address? You can say skip if you'd rather not share it.",
+        "leadflow_email_retry": "That doesn't look like an email address. Please share it, or say skip.",
+        "leadflow_ask_requirement": "Got it. What are you looking for, in a line or two?",
+        "leadflow_done": "Thank you, {name}! I've saved your details — the team from {company} will reach out to you shortly.",
+    },
+    "hi": {
+        "leadflow_intro": "आगे बढ़ने से पहले, क्या मैं कुछ जानकारी ले सकता हूँ ताकि हमारी टीम आपसे संपर्क कर सके?",
+        "leadflow_ask_name": "आपका नाम क्या है?",
+        "leadflow_name_retry": "माफ़ कीजिए, आपका नाम समझ नहीं आया। कृपया दोबारा लिखें।",
+        "leadflow_ask_phone": "धन्यवाद, {name}। आपका संपर्क नंबर क्या है?",
+        "leadflow_phone_retry": "यह पूरा फ़ोन नंबर नहीं लगता। कृपया 10 अंकों का नंबर बताएं, या skip लिखें।",
+        "leadflow_ask_email": "और आपका ईमेल पता? नहीं देना चाहें तो skip लिखें।",
+        "leadflow_email_retry": "यह ईमेल पता नहीं लगता। कृपया सही ईमेल बताएं, या skip लिखें।",
+        "leadflow_ask_requirement": "ठीक है। आप किस चीज़ की तलाश में हैं, एक-दो लाइन में बताएं?",
+        "leadflow_done": "धन्यवाद, {name}! आपकी जानकारी सेव हो गई है — {company} की टीम जल्द ही आपसे संपर्क करेगी।",
+    },
+    "gu": {
+        "leadflow_intro": "આગળ વધતા પહેલાં, શું હું થોડી માહિતી લઈ શકું જેથી અમારી ટીમ આપનો સંપર્ક કરી શકે?",
+        "leadflow_ask_name": "આપનું નામ શું છે?",
+        "leadflow_name_retry": "માફ કરશો, આપનું નામ સમજાયું નહીં. કૃપા કરીને ફરીથી લખો.",
+        "leadflow_ask_phone": "આભાર, {name}. આપનો સંપર્ક નંબર કયો છે?",
+        "leadflow_phone_retry": "આ પૂરો ફોન નંબર લાગતો નથી. કૃપા કરીને 10 અંકનો નંબર આપો, અથવા skip લખો.",
+        "leadflow_ask_email": "અને આપનું ઈમેલ સરનામું? ન આપવું હોય તો skip લખો.",
+        "leadflow_email_retry": "આ ઈમેલ સરનામું લાગતું નથી. કૃપા કરીને સાચું ઈમેલ આપો, અથવા skip લખો.",
+        "leadflow_ask_requirement": "બરાબર. આપને શું જોઈએ છે, એક-બે લીટીમાં જણાવો?",
+        "leadflow_done": "આભાર, {name}! આપની માહિતી સેવ થઈ ગઈ છે — {company} ની ટીમ ટૂંક સમયમાં આપનો સંપર્ક કરશે.",
+    },
+    "mr": {
+        "leadflow_intro": "पुढे जाण्यापूर्वी, मी थोडी माहिती घेऊ का जेणेकरून आमची टीम तुमच्याशी संपर्क करू शकेल?",
+        "leadflow_ask_name": "तुमचे नाव काय आहे?",
+        "leadflow_name_retry": "माफ करा, तुमचे नाव समजले नाही. कृपया पुन्हा लिहा.",
+        "leadflow_ask_phone": "धन्यवाद, {name}. तुमचा संपर्क नंबर कोणता आहे?",
+        "leadflow_phone_retry": "हा पूर्ण फोन नंबर वाटत नाही. कृपया 10 अंकी नंबर द्या, किंवा skip लिहा.",
+        "leadflow_ask_email": "आणि तुमचा ईमेल पत्ता? द्यायचा नसेल तर skip लिहा.",
+        "leadflow_email_retry": "हा ईमेल पत्ता वाटत नाही. कृपया योग्य ईमेल द्या, किंवा skip लिहा.",
+        "leadflow_ask_requirement": "ठीक आहे. तुम्हाला काय हवे आहे, एक-दोन ओळींत सांगा?",
+        "leadflow_done": "धन्यवाद, {name}! तुमची माहिती सेव्ह झाली आहे — {company} ची टीम लवकरच तुमच्याशी संपर्क करेल.",
+    },
+}
+for _lang, _texts in _LEAD_FLOW.items():
+    MESSAGES[_lang].update(_texts)
+
 # One short, friendly opening question. Used for every industry and language; the greeting
 # itself stays a single line so the first message is not a questionnaire.
 _WELCOME_QUESTIONS = {

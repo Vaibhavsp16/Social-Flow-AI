@@ -23,8 +23,9 @@ def test_industries_list():
     assert "FMCG" in industries
     assert "Engineering & Manufacturing" in industries
     assert "Healthcare" in industries
-    # The eight BRIM industries plus the "Other" escape hatch.
-    assert len(industries) == 9
+    assert "Marketing Agency" in industries
+    # The nine BRIM industries plus the "Other" escape hatch.
+    assert len(industries) == 10
 
 def test_unauthenticated_requests_blocked():
     # Test that protected routes return 401 when no token is supplied

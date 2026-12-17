@@ -74,6 +74,14 @@ BRIM_INDUSTRY_PACKS: List[Dict[str, str]] = [
         "filename": "fashion.txt",
         "description": "Fashion label identity, lookbooks, influencer marketing, e-commerce storefronts and seasonal campaign creative.",
     },
+    {
+        "key": "marketing-agency",
+        "industry": "Marketing Agency",
+        "name": "BRIM Marketing Agency Playbook",
+        "url": "https://brim.co.in/industry/marketing-agency/",
+        "filename": "marketing-agency.txt",
+        "description": "Brand strategy, creative and digital marketing services, the agency process, engagement models and FAQs for marketing agencies and their clients.",
+    },
 ]
 
 PACKS_BY_KEY: Dict[str, Dict[str, str]] = {pack["key"]: pack for pack in BRIM_INDUSTRY_PACKS}

@@ -51,6 +51,71 @@ class MeetingStatusUpdate(BaseModel):
 # second endpoint on the same path that silently shadows the first.
 
 
+@router.get("/leads")
+def list_all_leads(
+    bot_id: Optional[int] = Query(default=None),
+    status_filter: Optional[str] = Query(default=None, alias="status"),
+    search: Optional[str] = Query(default=None, description="Name, phone or email contains"),
+    limit: int = Query(default=200, le=1000),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Every lead the caller's bots captured, newest first — the workspace-wide leads view."""
+    query = (
+        db.query(Lead)
+        .join(Bot, Bot.id == Lead.bot_id)
+        .join(Project, Project.id == Bot.project_id)
+        .filter(Project.user_id == current_user.id)
+    )
+    if bot_id is not None:
+        query = query.filter(Lead.bot_id == bot_id)
+    if status_filter:
+        query = query.filter(Lead.status == status_filter.upper())
+    if search:
+        needle = f"%{search.strip()}%"
+        query = query.filter(
+            Lead.name.ilike(needle) | Lead.phone.ilike(needle) | Lead.email.ilike(needle)
+        )
+
+    rows = query.order_by(Lead.created_at.desc(), Lead.id.desc()).limit(limit).all()
+    bot_ids = {lead.bot_id for lead in rows}
+    bots = {
+        bot.id: bot
+        for bot in db.query(Bot).filter(Bot.id.in_(bot_ids or {-1})).all()
+    }
+    project_ids = {bot.project_id for bot in bots.values()}
+    industries = {
+        project.id: project.industry
+        for project in db.query(Project).filter(Project.id.in_(project_ids or {-1})).all()
+    }
+
+    return {
+        "count": len(rows),
+        "leads": [
+            {
+                "id": lead.id,
+                "bot_id": lead.bot_id,
+                "bot": bots[lead.bot_id].name if lead.bot_id in bots else "",
+                "industry": (
+                    industries.get(bots[lead.bot_id].project_id, "")
+                    if lead.bot_id in bots else ""
+                ),
+                "conversation_id": lead.conversation_id,
+                "name": lead.name,
+                "phone": lead.phone,
+                "email": lead.email,
+                "preferred_contact": lead.preferred_contact,
+                "preferred_time": lead.preferred_time,
+                "requirements": lead.requirements,
+                "status": lead.status,
+                "source": lead.source,
+                "created_at": lead.created_at.isoformat() if lead.created_at else None,
+            }
+            for lead in rows
+        ],
+    }
+
+
 @router.get("/bots/{bot_id}/leads.csv")
 def download_leads(
     bot_id: int,

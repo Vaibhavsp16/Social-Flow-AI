@@ -226,6 +226,15 @@ def upsert_lead(
         )
         db.add(lead)
         db.flush()
+        from app.models.activity import ActivityType
+        from app.services.activity_service import log_activity
+
+        log_activity(
+            db, ActivityType.LEAD_CAPTURED.value,
+            user_id=getattr(getattr(bot, "project", None), "user_id", None),
+            entity_type="lead", entity_id=lead.id,
+            metadata={"bot_id": bot.id, "source": source},
+        )
         return lead
 
     if name:

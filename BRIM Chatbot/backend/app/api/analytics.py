@@ -109,3 +109,40 @@ def build_report(
             headers={"Content-Disposition": f'attachment; filename="{filename}"'},
         )
     return report
+
+
+@router.get("/reports/chat/{conversation_id}")
+def chat_report(
+    conversation_id: int,
+    format: str = Query(default="json", pattern="^(json|csv|pdf)$"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """One chat in full: every question with its answer, the lead it produced, and the analysis.
+
+    Scoped to the caller's own bots; a chat that belongs to somebody else is a 404, not a 403.
+    """
+    report = ReportingService.chat_report(db, conversation_id, user_id=current_user.id)
+    if report is None:
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+
+    if format == "json":
+        return report
+
+    table = ReportingService.chat_report_table(report)
+    if format == "csv":
+        payload = ("\ufeff" + ReportingService.to_csv(table)).encode("utf-8")
+        return StreamingResponse(
+            BytesIO(payload),
+            media_type="text/csv; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="brim_chat_{conversation_id}.csv"'
+            },
+        )
+    return StreamingResponse(
+        BytesIO(ReportingService.to_pdf(table)),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="brim_chat_{conversation_id}.pdf"'
+        },
+    )

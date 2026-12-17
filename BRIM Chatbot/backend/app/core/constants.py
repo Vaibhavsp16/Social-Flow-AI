@@ -1,6 +1,6 @@
 from enum import Enum
 
-# The eight industries BRIM serves (https://brim.co.in/industry/), in site order. Each one has a
+# The industries BRIM serves (https://brim.co.in/industry/), in site order. Each one has a
 # matching knowledge pack in app/core/industry_packs.py, so the selected industry can seed the
 # bot with agency content out of the box. "Other" stays last as an escape hatch.
 PREDEFINED_INDUSTRIES = [
@@ -12,6 +12,7 @@ PREDEFINED_INDUSTRIES = [
     "Food & Hospitality",
     "Engineering & Manufacturing",
     "Fashion",
+    "Marketing Agency",
     "Other",
 ]
 

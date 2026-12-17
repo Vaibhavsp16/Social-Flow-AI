@@ -14,12 +14,12 @@ export const TopNav = () => {
   const { showToast } = useToast();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const [isNarrow, setIsNarrow] = useState(() => window.innerWidth <= 760);
+  const [isNarrow, setIsNarrow] = useState(() => window.innerWidth <= 960);
 
   // The toggle is rendered only when it can do something. Hiding it with CSS left a dead "Menu"
   // control in the DOM beside the visible links at desktop widths.
   useEffect(() => {
-    const onResize = () => setIsNarrow(window.innerWidth <= 760);
+    const onResize = () => setIsNarrow(window.innerWidth <= 960);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
@@ -27,6 +27,8 @@ export const TopNav = () => {
   const links = [
     { to: '/dashboard', label: 'Dashboard' },
     { to: '/bots', label: 'Bots' },
+    { to: '/leads', label: 'Leads' },
+    { to: '/reports', label: 'Reports' },
     { to: '/history', label: 'History' },
     { to: '/analytics', label: 'Analytics' },
     { to: '/pricing', label: 'Pricing' },

@@ -80,8 +80,9 @@ def test_greeting_time_of_day(monkeypatch, hour, expected):
         "Prycoons", language="en", local_hour=hour, include_engagement=False,
         industry="Real Estate",
     )
-    assert greeting["text"].startswith("Welcome to the chat!")
-    # One short welcome question only — no intent menu, no personal question.
+    # The opener greets by time of day and names the bot, then asks one open question.
+    assert expected in greeting["text"]
+    assert "Prycoons" in greeting["text"]
     assert "What can I do for you today?" in greeting["text"]
 
 
@@ -135,6 +136,7 @@ def test_greeting_weather_available_and_unavailable(monkeypatch):
     # Weather is still resolved for context, but no longer appended to the opening line.
     assert greeting["context"]["weather_available"] is True
     assert "light rain" not in greeting["text"]
+    assert "Good morning" in greeting["text"]
 
     monkeypatch.setattr(
         WeatherService, "get",
@@ -144,7 +146,7 @@ def test_greeting_weather_available_and_unavailable(monkeypatch):
         "Prycoons", language="en", city="Ahmedabad", local_hour=10, include_engagement=False
     )
     assert "light rain" not in fallback["text"]
-    assert "Welcome to the chat!" in fallback["text"]
+    assert "Good morning" in fallback["text"]
 
 
 def test_greeting_without_location_still_works(monkeypatch):
@@ -157,13 +159,13 @@ def test_greeting_without_location_still_works(monkeypatch):
 
 
 def test_greeting_in_each_language():
-    assert "चैट में आपका स्वागत है!" in GreetingService.build(
+    assert "सुप्रभात" in GreetingService.build(
         "Prycoons", language="hi", local_hour=8, include_engagement=False
     )["text"]
-    assert "ચેટમાં આપનું સ્વાગત છે!" in GreetingService.build(
+    assert "સુપ્રભાત" in GreetingService.build(
         "Prycoons", language="gu", local_hour=8, include_engagement=False
     )["text"]
-    assert "चॅटमध्ये आपले स्वागत आहे!" in GreetingService.build(
+    assert "सुप्रभात" in GreetingService.build(
         "Prycoons", language="mr", local_hour=8, include_engagement=False
     )["text"]
 
@@ -184,7 +186,7 @@ def test_languages_and_greeting_endpoints(account):
     morning = client.post(
         "/api/context/greeting", json={"language": "hi", "local_hour": 9}
     ).json()
-    assert "चैट में आपका स्वागत है!" in morning["text"]
+    assert "सुप्रभात" in morning["text"]
     assert morning["context"]["time_of_day"] == "morning"
 
     # No location provided — the greeting must still be produced.

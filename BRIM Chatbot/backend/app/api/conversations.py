@@ -333,7 +333,14 @@ def _store_contact(db: Session, conversation_id: int, payload: ContactSubmit, us
             company=company,
         )
     else:
-        text = translate(language, "contact_ask", company=company)
+        text = translate(
+            language,
+            "contact_thanks",
+            name=f" {lead.name}" if lead.name and lead.name != "Website visitor" else "",
+            phone=lead.email or "",
+            time="",
+            company=company,
+        )
 
     db.add(
         Message(
@@ -344,6 +351,9 @@ def _store_contact(db: Session, conversation_id: int, payload: ContactSubmit, us
         )
     )
     state["contact_captured"] = True
+    # The form answered everything the conversational flow was going to ask; stop asking.
+    state["lead_stage"] = None
+    state["lead_capture_done"] = True
     convo.conversation_state = json.dumps(state)
     db.commit()
 

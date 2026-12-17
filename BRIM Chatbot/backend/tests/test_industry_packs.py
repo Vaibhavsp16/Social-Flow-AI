@@ -46,13 +46,13 @@ def test_industry_pack_catalogue_covers_brim_industries():
     res = client.get("/api/knowledge/industry-packs")
     assert res.status_code == 200
     packs = res.json()
-    assert len(packs) == 8
+    assert len(packs) == 9
 
     industries = {pack["industry"] for pack in packs}
     assert industries == {
         "Real Estate", "FMCG", "Jewellery", "Education",
         "Healthcare", "Food & Hospitality",
-        "Engineering & Manufacturing", "Fashion",
+        "Engineering & Manufacturing", "Fashion", "Marketing Agency",
     }
 
     for pack in packs:

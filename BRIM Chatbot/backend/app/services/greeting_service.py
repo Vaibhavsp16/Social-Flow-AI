@@ -7,6 +7,7 @@ which key to use and whether an optional light question is appropriate.
 """
 
 import os
+import re
 import zlib
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
@@ -66,12 +67,22 @@ class GreetingService:
         # the generic welcome, which looked like the configured greeting had been ignored.
         if normalised in generic:
             return False
+        # "Hi! How can I help you today?" is the same default with a hello in front: the greeting
+        # already says hello, so repeating it would double the salutation.
+        without_salutation = re.sub(r"^(hi|hello|hey)[!,.\s]+", "", normalised).strip()
+        if without_salutation in generic:
+            return False
         return not any(phrase and normalised == phrase for phrase in generic)
 
 
 
     @classmethod
-    def preview(cls, welcome: Optional[str] = None, language: Optional[str] = None) -> str:
+    def preview(
+        cls,
+        welcome: Optional[str] = None,
+        language: Optional[str] = None,
+        bot_name: Optional[str] = None,
+    ) -> str:
         """
         The exact first message a visitor sees, for the bot editor.
 
@@ -79,15 +90,12 @@ class GreetingService:
         ignores when it is the platform default — so the bot page and the chat disagreed. Both
         now read this one function.
         """
-        lang = LanguageService.normalise(language) or "en"
-        opening = (
-            (welcome or "").strip()
-            if cls._is_custom_welcome(welcome)
-            else translate(lang, "welcome_opening").strip()
-        )
-        # build() appends the open question to custom copy as well, so a preview that stopped at
-        # the owner's text disagreed with the chat on every bot that had one.
-        return opening + "\n\n" + translate(lang, "welcome_question").strip()
+        return cls.build(
+            bot_name=bot_name or "your assistant",
+            language=language,
+            include_engagement=False,
+            welcome=welcome,
+        )["text"]
 
     @classmethod
     def build(
@@ -133,21 +141,36 @@ class GreetingService:
             and (weather.get("notable") or _roll(seed, "weather") < weather_probability)
         )
 
-        # Opening line: one short welcome. Time-of-day and holiday phrasing is kept in the
-        # context payload but no longer opens the chat — the first message is not a status
-        # report.
-        if cls._is_custom_welcome(welcome):
-            # A bot's saved welcome message is the owner's copy — use it verbatim rather than
-            # overwriting it with the generic time-of-day line.
-            text = welcome.strip()
-            decision = "custom_welcome"
+        # Opening line: a real greeting first (holiday > time of day), then the owner's welcome
+        # copy or the standard open question. The greeting is what tells a visitor they reached a
+        # person-like assistant rather than a form, so it is never dropped.
+        greeting_key = time_key  # already carries the _general suffix for non-property bots
+        decision = "welcome"
+        if holiday.get("is_holiday") and holiday.get("name"):
+            holiday_name = holiday.get("localised_name") or holiday["name"]
+            greeting_line = translate(
+                lang,
+                "greeting_holiday" if is_property_bot else "greeting_holiday_general",
+                bot=bot_name,
+                holiday=holiday_name,
+            )
+            decision = "holiday"
         else:
-            text = translate(lang, "welcome_opening")
-            decision = "welcome"
+            greeting_line = translate(lang, greeting_key, bot=bot_name)
 
-        # One short welcome, one open question. Stacking a time greeting, a weather note, an
-        # intent menu and a personal question in the first message read as an interrogation.
-        text += "\n\n" + translate(lang, "welcome_question")
+        if cls._is_custom_welcome(welcome):
+            # A bot's saved welcome message is the owner's copy — use it verbatim after the
+            # greeting instead of replacing it.
+            body = welcome.strip()
+            decision = "custom_welcome"
+            # A statement gets the open question appended; copy that already asks something
+            # ("How can I help you today?") must not be followed by a second question.
+            if "?" not in body:
+                body = f"{body}\n\n{translate(lang, 'welcome_question').strip()}"
+        else:
+            body = translate(lang, "welcome_question").strip()
+
+        text = f"{greeting_line}\n\n{body}"
 
         engagement = None
 

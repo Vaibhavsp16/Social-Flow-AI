@@ -36,6 +36,19 @@ export const analyticsService = {
   downloadCsv: (kind, params = {}) =>
     download(`/reports/${kind}`, params, `brim_${kind}.csv`),
 
+  /** One chat in full: transcript pairs, lead, analysis. */
+  chatReport: (conversationId) =>
+    api.get(`/reports/chat/${conversationId}`).then((r) => r.data),
+
+  async downloadChat(conversationId, format = 'csv') {
+    const response = await api.get(`/reports/chat/${conversationId}`, {
+      params: { format },
+      responseType: 'blob',
+      timeout: 60000,
+    });
+    triggerDownload(response.data, `brim_chat_${conversationId}.${format}`);
+  },
+
   admin: {
     overview: (params) => api.get('/admin/overview', { params }).then((r) => r.data),
     users: (params) => api.get('/admin/users', { params }).then((r) => r.data),
